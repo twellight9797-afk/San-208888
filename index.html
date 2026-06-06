@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lashio Deli - တည်နေရာနှင့် ဂိတ်မှတ်တမ်း Pro</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f1c40f;
+            --danger: #e74c3c;
+            --dark: #34495e;
+            --light: #ecf0f1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, 'Pyidaungsu';
+            background-color: #f4f6f7;
+            margin: 0;
+            padding: 15px;
+            color: var(--dark);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Dashboard Styles */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--dark));
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--primary);
+        }
+
+        .stat-card.done { border-left-color: var(--success); }
+        .stat-card.pending { border-left-color: var(--warning); }
+
+        .stat-num {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        /* Form Customization */
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #3498db;
+        }
+
+        .btn-submit {
+            grid-column: 1 / -1;
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-submit:hover { background: #2980b9; }
+
+        /* Table & List Search */
+        .search-bar {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--dark);
+        }
+
+        /* Badge Status */
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+
+        .btn-del {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div class="header">
+        <h2>🚖 Lashio Deli Tracker (Pro)</h2>
+        <p>လာရှိုးမြို့တွင်း လမ်း၊ ဆိုင်နှင့် ကားဂိတ် အမြန်မှတ်တမ်းစနစ်</p>
+    </div>
+
+    <!-- Dashboard Counter -->
+    <div class="stats-container">
+        <div class="stat-card">
+            <div>စုစုပေါင်းအော်ဒါ</div>
+            <div class="stat-num" id="totalCount">0</div>
+        </div>
+        <div class="stat-card done">
+            <div>ပို့ဆောင်ပြီး</div>
+            <div class="stat-num" id="doneCount">0</div>
+        </div>
+        <div class="stat-card pending">
+            <div>ကျန်ရှိသေး</div>
+            <div class="stat-num" id="pendingCount">0</div>
+        </div>
+    </div>
+
+    <!-- Data Input Card -->
+    <div class="card">
+        <form id="deliForm">
+            <div class="form-grid">
+                <!-- ရပ်ကွက်/လမ်း ကြိုတင်ထည့်သွင်းမှု -->
+                <div class="form-group">
+                    <label>📍 ရပ်ကွက် / လမ်းမကြီး</label>
+                    <select id="location" required>
+                        <option value="">-- ရွေးချယ်ပါ --</option>
+                        <option value="ရပ်ကွက် (၁)">ရပ်ကွက် (၁)</option>
+                        <option value="ရပ်ကွက် (၂)">ရပ်ကွက် (၂)</option>
+                        <option value="ရပ်ကွက် (၃)">ရပ်ကွက် (၃)</option>
+                        <option value="ရပ်ကွက် (၁၂) - မန်ဆူ">ရပ်ကွက် (၁၂) - မန်ဆူ</option>
+                        <option value="လားရှိုးကြီး">လားရှိုးကြီး</option>
+                        <option value="မန္တလေးလမ်းမကြီး">မန္တလေးလမ်းမကြီး</option>
+                        <option value="သိန္နီလမ်း">သိန္နီလမ်း</option>
+                    </select>
+                </div>
+
+                <!-- နေရာ/ဆိုင်/ကားဂိတ် အမျိုးအစား -->
+                <div class="form-group">
+                    <label>🏢 ဆိုင် / ကားဂိတ်အမည်</label>
+                    <input type="text" id="placeName" placeholder="ဥပမာ - မန်ဆူဂိတ်၊ Golden City" required list="popularPlaces">
+                    <!-- Auto-suggestion စနစ် -->
+                    <datalist id="popularPlaces">
+                        <option value="မန်ဆူအဝေးပြေးဂိတ်">
+                        <option value="ဒူက္ကထာဂိတ်">
+                        <option value="လားရှိုးစီးတီးမတ်">
+                        <option value="ညဈေးတန်း">
+                    </datalist>
+                </div>
+
+                <!-- Deli အခြေအနေ -->
+                <div class="form-group">
+                    <label>🔔 Status (အခြေအနေ)</label>
+                    <select id="status">
+                        <option value="Pending">ကျန်သေးသည် ⏳</option>
+                        <option value="Done">ပို့ပြီး/ရှင်းပြီး ✅</option>
+                    </select>
+                </div>
+
+                <!-- မှတ်ချက် -->
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label>📝 အသေးစိတ်မှတ်ချက် (ဖုန်းနံပါတ် / ပစ္စည်းအမျိုးအစား)</label>
+                    <textarea id="notes" placeholder="ဥပမာ - ဖုန်း ၀၉... ၊ တန်ဆာခ ရှင်းပြီး"></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit">➕ မှတ်တမ်းအသစ်ထည့်မည်</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Data Table Card -->
+    <div class="card">
+        <input type="text" id="searchInp" class="search-bar" placeholder="🔍 လမ်း၊ ဆိုင် သို့မဟုတ် ကားဂိတ်အမည်ဖြင့် အမြန်ရှာရန်..." onkeyup="searchData()">
+        
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>နေရာ/လမ်း</th>
+                        <th>ဆိုင်/ကားဂိတ်</th>
+                        <th>မှတ်ချက်/ဖုန်း</th>
+                        <th>အခြေအနေ</th>
+                        <th>လုပ်ဆောင်ချက်</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", displayData);
+    const deliForm = document.getElementById("deliForm");
+
+    deliForm.addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        const location = document.getElementById("location").value;
+        const placeName = document.getElementById("placeName").value;
+        const status = document.getElementById("status").value;
+        const notes = document.getElementById("notes").value;
+
+        const deliRecord = {
+            id: Date.now(),
+            location,
+            placeName,
+            status,
+            notes
+        };
+
+        let records = localStorage.getItem("lashioDeli") ? JSON.parse(localStorage.getItem("lashioDeli")) : [];
+        records.unshift(deliRecord); // အသစ်ကို ထိပ်ဆုံးကပြမယ်
+        localStorage.setItem("lashioDeli", JSON.stringify(records));
+
+        deliForm.reset();
+        displayData();
+    });
+
+    function displayData() {
+        const tableBody = document.getElementById("tableBody");
+        let records = localStorage.getItem("lashioDeli") ? JSON.parse(localStorage.getItem("lashioDeli")) : [];
+
+        tableBody.innerHTML = "";
+        
+        let total = records.length;
+        let done = 0;
+        let pending = 0;
+
+        if (total === 0) {
+            tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#888;">ယနေ့အတွက် Deli မှတ်တမ်းမရှိသေးပါ။</td></tr>`;
+        }
+
+        records.forEach(record => {
+            if(record.status === "Done") done++; else pending++;
+
+            const row = document.createElement("tr");
+            const badgeClass = record.status === "Done" ? "badge-success" : "badge-warning";
+            const statusText = record.status === "Done" ? "ရှင်းပြီး" : "ကျန်သေး";
+
+            row.innerHTML = `
+                <td><b>${record.location}</b></td>
+                <td>⚡ ${record.placeName}</td>
+                <td>${record.notes || '-'}</td>
+                <td><span class="badge ${badgeClass}" style="cursor:pointer;" onclick="toggleStatus(${record.id})">${statusText}</span></td>
+                <td><button class="btn-del" onclick="deleteRecord(${record.id})">ဖျက်</button></td>
+            `;
+            tableBody.appendChild(row);
+        });
+
+        // Dashboard updates
+        document.getElementById("totalCount").innerText = total;
+        document.getElementById("doneCount").innerText = done;
+        document.getElementById("pendingCount").innerText = pending;
+    }
+
+    function toggleStatus(id) {
+        let records = JSON.parse(localStorage.getItem("lashioDeli"));
+        records = records.map(record => {
+            if(record.id === id) {
+                record.status = record.status === "Done" ? "Pending" : "Done";
+            }
+            return record;
+        });
+        localStorage.setItem("lashioDeli", JSON.stringify(records));
+        displayData();
+    }
+
+    function deleteRecord(id) {
+        if(confirm("ဤမှတ်တမ်းကို ဖျက်မှာ သေချာပါသလား?")) {
+            let records = JSON.parse(localStorage.getItem("lashioDeli"));
+            records = records.filter(record => record.id !== id);
+            localStorage.setItem("lashioDeli", JSON.stringify(records));
+            displayData();
+        }
+    }
+
+    function searchData() {
+        const searchVal = document.getElementById("searchInp").value.toLowerCase();
+        const tableRows = document.getElementById("tableBody").getElementsByTagName("tr");
+
+        for (let i = 0; i < tableRows.length; i++) {
+            const row = tableRows[i];
+            if (row.innerText.toLowerCase().includes(searchVal)) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
